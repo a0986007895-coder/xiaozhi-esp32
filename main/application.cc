@@ -1242,6 +1242,9 @@ void Application::HandleStateChangedEvent() {
             }
             audio_service_.EnableVoiceProcessing(false);
             audio_service_.EnableWakeWordDetection(true);
+                        if (board.GetBacklight()) {
+                board.GetBacklight()->SetBrightness(1);
+            }
             break;
         case kDeviceStateConnecting:
             display->SetStatus(Lang::Strings::CONNECTING);
@@ -1265,7 +1268,10 @@ void Application::HandleStateChangedEvent() {
                 }
             } else {
                 ConfigureWakeWordForListening();
+            }            if (board.GetBacklight()) {
+                board.GetBacklight()->SetBrightness(50);
             }
+
             break;
         case kDeviceStateSpeaking:
             display->SetStatus(Lang::Strings::SPEAKING);
