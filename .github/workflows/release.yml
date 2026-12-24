@@ -69,7 +69,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.prepare.outputs.variants) }}
+      include:
+        - board: waveshare-esp32-s3-touch-lcd-1.54
+          name: waveshare-esp32-s3-touch-lcd-1.54
+          full_name: waveshare-esp32-s3-touch-lcd-1.54
+
     steps:
       - uses: actions/checkout@v7
         with:
