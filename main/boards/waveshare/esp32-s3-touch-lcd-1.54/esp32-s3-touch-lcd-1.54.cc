@@ -72,13 +72,13 @@ private:
             auto display = GetDisplay();
             display->SetChatMessage("system", "");
             display->SetEmotion("sleepy");
-            GetBacklight()->SetBrightness(20);
+            GetBacklight()->SetBrightness(1);
         });
         power_save_timer_->OnExitSleepMode([this]() {
             auto display = GetDisplay();
             display->SetChatMessage("system", "");
             display->SetEmotion("neutral");
-            GetBacklight()->RestoreBrightness();
+            GetBacklight()->SetBrightness(50);
         });
         power_save_timer_->OnShutdownRequest([this]() {
             power_manager_->PowerOff();
@@ -151,7 +151,18 @@ private:
                 .disp = lv_display_get_default(), 
                 .handle = touch_handle,
             };
-            lvgl_port_add_touch(&touch_cfg);
+                    lv_indev_t* touch_indev = lvgl_port_add_touch(&touch_cfg);
+        if (touch_indev != nullptr) {
+            lv_indev_add_event_cb(touch_indev, [](lv_event_t* e) {
+                static int64_t last_touch_time = 0;
+                int64_t now = esp_timer_get_time() / 1000;
+                if (now - last_touch_time > 500) {
+                    last_touch_time = now;
+                    Application::GetInstance().ToggleChatState();
+                }
+            }, LV_EVENT_CLICKED, nullptr);
+        }
+;
             ESP_LOGI(TAG, "Touch panel initialized successfully");
         }
     }
